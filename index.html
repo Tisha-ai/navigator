@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой навигатор | Ежедневный трекер</title>
+    <style>
+        :root {
+            --bg: #faf8f5;
+            --card: #ffffff;
+            --text: #2c2c2c;
+            --muted: #7a7a7a;
+            --accent: #5b7b6e;
+            --accent-light: #e8f0ec;
+            --border: #e8e3dc;
+            --yes: #5b7b6e;
+            --yes-bg: #e8f0ec;
+            --no: #c97b6b;
+            --no-bg: #fcece8;
+            --shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 20px 16px 40px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 32px 0 24px;
+        }
+        .header h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            color: var(--text);
+        }
+        .header .subtitle {
+            font-size: 0.9rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* Date selector */
+        .date-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+        .date-nav button {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: var(--text);
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .date-nav button:hover {
+            background: var(--accent-light);
+            border-color: var(--accent);
+        }
+        .date-nav .date-display {
+            font-size: 1.1rem;
+            font-weight: 600;
+            min-width: 160px;
+            text-align: center;
+            color: var(--text);
+        }
+        .date-nav .today-btn {
+            border-radius: 20px;
+            width: auto;
+            padding: 0 16px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Sections */
+        .section {
+            margin-bottom: 24px;
+        }
+        .section-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--muted);
+            margin-bottom: 10px;
+            padding-left: 4px;
+            font-weight: 600;
+        }
+
+        /* Question cards */
+        .question-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: var(--shadow);
+            transition: border-color 0.2s;
+        }
+        .question-card:hover {
+            border-color: #ccc8c0;
+        }
+        .question-text {
+            font-size: 0.95rem;
+            flex: 1;
+            color: var(--text);
+        }
+        .toggle-group {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .toggle-btn {
+            padding: 7px 16px;
+            border-radius: 20px;
+            border: 1.5px solid var(--border);
+            background: var(--card);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.18s;
+            color: var(--muted);
+            min-width: 52px;
+            text-align: center;
+        }
+        .toggle-btn:hover {
+            border-color: #bbb;
+        }
+        .toggle-btn.active-yes {
+            background: var(--yes-bg);
+            border-color: var(--yes);
+            color: var(--yes);
+            font-weight: 600;
+        }
+        .toggle-btn.active-no {
+            background: var(--no-bg);
+            border-color: var(--no);
+            color: var(--no);
+            font-weight: 600;
+        }
+
+        /* Summary bar */
+        .summary-bar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px 20px;
+            margin-top: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            box-shadow: var(--shadow);
+            flex-wrap: wrap;
+        }
+        .summary-item {
+            text-align: center;
+        }
+        .summary-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .summary-number.yes-count { color: var(--yes); }
+        .summary-number.no-count { color: var(--no); }
+        .summary-label {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .summary-divider {
+            width: 1px;
+            height: 36px;
+            background: var(--border);
+            border-radius: 1px;
+        }
+        .summary-total {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+        .summary-total strong {
+            color: var(--text);
+            font-size: 1.1rem;
+        }
+
+        /* Stats panel */
+        .stats-toggle {
+            display: block;
+            margin: 16px auto 0;
+            background: none;
+            border: none;
+            color: var(--accent);
+            cursor: pointer;
+            font-size: 0.85rem;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            font-weight: 500;
+        }
+        .stats-panel {
+            display: none;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 16px;
+            box-shadow: var(--shadow);
+        }
+        .stats-panel.open { display: block; }
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .stats-row:last-child { border-bottom: none; }
+        .stats-bar-bg {
+            flex: 1;
+            height: 6px;
+            background: #eee;
+            border-radius: 3px;
+            margin: 0 12px;
+            overflow: hidden;
+        }
+        .stats-bar-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 3px;
+            transition: width 0.4s;
+        }
+        .stats-value {
+            font-weight: 600;
+            font-size: 0.85rem;
+            min-width: 40px;
+            text-align: right;
+        }
+        .stats-panel h3 {
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.78rem;
+            margin-top: 32px;
+            opacity: 0.7;
+        }
+
+        /* Mobile */
+        @media (max-width: 480px) {
+            .container { padding: 12px 10px 30px; }
+            .header h1 { font-size: 1.35rem; }
+            .question-card { padding: 12px 12px; }
+            .question-text { font-size: 0.88rem; }
+            .toggle-btn { padding: 6px 13px; font-size: 0.8rem; min-width: 44px; }
+            .summary-bar { gap: 12px; padding: 14px 14px; }
+            .summary-number { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧭 Мой навигатор</h1>
+            <p class="subtitle">Не экзамен. Не оценка. Просто данные.</p>
+        </div>
+
+        <!-- Date navigation -->
+        <div class="date-nav">
+            <button id="prevDay" title="Предыдущий день">←</button>
+            <span class="date-display" id="dateDisplay"></span>
+            <button id="nextDay" title="Следующий день">→</button>
+            <button class="today-btn" id="todayBtn">Сегодня</button>
+        </div>
+
+        <!-- Questions will be injected here -->
+        <div id="questionsContainer"></div>
+
+        <!-- Daily summary -->
+        <div class="summary-bar" id="summaryBar">
+            <div class="summary-item">
+                <div class="summary-number yes-count" id="yesCount">0</div>
+                <div class="summary-label">Да</div>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-item">
+                <div class="summary-number no-count" id="noCount">0</div>
+                <div class="summary-label">Нет</div>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-item">
+                <div class="summary-total">из <strong id="totalQuestions">12</strong></div>
+                <div class="summary-label">вопросов</div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <button class="stats-toggle" id="statsToggle">📊 Статистика за всё время ▾</button>
+        <div class="stats-panel" id="statsPanel">
+            <h3>Общая статистика (все дни)</h3>
+            <div id="statsContent"></div>
+        </div>
+
+        <div class="footer">
+            данные хранятся только в этом браузере
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---- DATA ----
+            const sections = [
+                {
+                    title: '💼 Работа и деньги (моя автономия)',
+                    questions: [
+                        'Я сделала одно микро-действие, приближающее меня к удалённой творческой работе или завершению текущих обязательств (вождение, теория, учёба)?',
+                        'Я зафиксировала свои доходы и расходы за сегодня?',
+                        'Я удержалась от импульсивной траты, которая не была необходимой?'
+                    ]
+                },
+                {
+                    title: '❤️ Отношения (моя позиция)',
+                    questions: [
+                        'Я удержалась от того, чтобы сделать за партнёра то, что он должен сделать сам?',
+                        'Если что-то беспокоило, я сказала об этом прямо и без язвительности, либо осознанно промолчала (а не проглотила)?',
+                        'Если я злилась, я не действовала из этого импульса, а взяла паузу?'
+                    ]
+                },
+                {
+                    title: '🧘 Тело и внешность (моя забота, а не критика)',
+                    questions: [
+                        'Я съела сегодня как минимум один приём пищи, соответствующий моим критериям (белок + овощи, без сладкого/мучного)?',
+                        'Я совершила любое физическое действие для тела (танцевала, гуляла, растяжка)?',
+                        'Я поймала себя на критике внешности и сказала себе: «Это тревога ищет контейнер», а не побежала что-то срочно исправлять?'
+                    ]
+                },
+                {
+                    title: '🧠 Психика (моя стабильность)',
+                    questions: [
+                        'Когда ловила себя на накручивании, я применила технику остановки (дыхание, переключение на факты, физическое действие)?',
+                        'Я удержалась от сравнения себя с другими или с «социальными стандартами»?',
+                        'Я сделала что-то, что дало мне немедленное удовольствие (танец, кошка, цветы, музыка), без чувства вины?'
+                    ]
+                }
+            ];
+
+            // Flatten all questions with their section info
+            const allQuestions = [];
+            sections.forEach((section, sIdx) => {
+                section.questions.forEach((q, qIdx) => {
+                    allQuestions.push({
+                        id: `${sIdx}-${qIdx}`,
+                        sectionTitle: section.title,
+                        text: q,
+                        sectionIndex: sIdx,
+                        questionIndex: qIdx
+                    });
+                });
+            });
+
+            const TOTAL_QUESTIONS = allQuestions.length;
+
+            // ---- STORAGE ----
+            const STORAGE_KEY = 'navigator_tracker_data';
+
+            function loadAllData() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    return raw ? JSON.parse(raw) : {};
+                } catch (e) {
+                    return {};
+                }
+            }
+
+            function saveAllData(data) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            }
+
+            function getDateString(date) {
+                const y = date.getFullYear();
+                const m = String(date.getMonth() + 1).padStart(2, '0');
+                const d = String(date.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            function getAnswer(data, dateStr, questionId) {
+                if (data[dateStr] && data[dateStr][questionId] !== undefined) {
+                    return data[dateStr][questionId];
+                }
+                return null; // null = unanswered
+            }
+
+            function setAnswer(data, dateStr, questionId, value) {
+                if (!data[dateStr]) {
+                    data[dateStr] = {};
+                }
+                if (value === null) {
+                    delete data[dateStr][questionId];
+                    if (Object.keys(data[dateStr]).length === 0) {
+                        delete data[dateStr];
+                    }
+                } else {
+                    data[dateStr][questionId] = value;
+                }
+                saveAllData(data);
+            }
+
+            // ---- STATE ----
+            let currentDate = new Date();
+            let allData = loadAllData();
+
+            // ---- DOM REFS ----
+            const dateDisplay = document.getElementById('dateDisplay');
+            const questionsContainer = document.getElementById('questionsContainer');
+            const yesCountEl = document.getElementById('yesCount');
+            const noCountEl = document.getElementById('noCount');
+            const totalQuestionsEl = document.getElementById('totalQuestions');
+            const statsToggle = document.getElementById('statsToggle');
+            const statsPanel = document.getElementById('statsPanel');
+            const statsContent = document.getElementById('statsContent');
+
+            totalQuestionsEl.textContent = TOTAL_QUESTIONS;
+
+            // ---- RENDER ----
+            function formatDateDisplay(date) {
+                const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+                return date.toLocaleDateString('ru-RU', options);
+            }
+
+            function renderDate() {
+                dateDisplay.textContent = formatDateDisplay(currentDate);
+            }
+
+            function getCountsForDate(dateStr) {
+                const dayData = allData[dateStr] || {};
+                let yes = 0;
+                let no = 0;
+                allQuestions.forEach(q => {
+                    const ans = dayData[q.id];
+                    if (ans === true) yes++;
+                    else if (ans === false) no++;
+                });
+                return { yes, no, answered: yes + no };
+            }
+
+            function renderSummary() {
+                const dateStr = getDateString(currentDate);
+                const counts = getCountsForDate(dateStr);
+                yesCountEl.textContent = counts.yes;
+                noCountEl.textContent = counts.no;
+            }
+
+            function renderQuestions() {
+                const dateStr = getDateString(currentDate);
+                const dayData = allData[dateStr] || {};
+                const todayStr = getDateString(new Date());
+                const isToday = dateStr === todayStr;
+
+                let html = '';
+                let lastSectionIndex = -1;
+
+                allQuestions.forEach(q => {
+                    if (q.sectionIndex !== lastSectionIndex) {
+                        if (lastSectionIndex !== -1) html += '</div>'; // close previous
+                        html += `<div class="section">`;
+                        html += `<div class="section-title">${q.sectionTitle}</div>`;
+                        lastSectionIndex = q.sectionIndex;
+                    }
+
+                    const ans = dayData[q.id];
+                    const yesClass = ans === true ? 'active-yes' : '';
+                    const noClass = ans === false ? 'active-no' : '';
+
+                    html += `
+                        <div class="question-card">
+                            <span class="question-text">${q.text}</span>
+                            <div class="toggle-group">
+                                <button class="toggle-btn ${yesClass}" data-qid="${q.id}" data-value="yes">Да</button>
+                                <button class="toggle-btn ${noClass}" data-qid="${q.id}" data-value="no">Нет</button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                if (lastSectionIndex !== -1) html += '</div>'; // close last section
+
+                questionsContainer.innerHTML = html;
+
+                // Attach event listeners
+                questionsContainer.querySelectorAll('.toggle-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const qid = this.dataset.qid;
+                        const value = this.dataset.value === 'yes'; // true/false
+                        const currentAns = getAnswer(allData, dateStr, qid);
+
+                        // Toggle: if same value clicked, clear answer
+                        if ((value === true && currentAns === true) || (value === false && currentAns === false)) {
+                            setAnswer(allData, dateStr, qid, null);
+                        } else {
+                            setAnswer(allData, dateStr, qid, value);
+                        }
+
+                        renderQuestions();
+                        renderSummary();
+                        renderStats();
+                    });
+                });
+            }
+
+            function renderStats() {
+                const allDates = Object.keys(allData).sort();
+                if (allDates.length === 0) {
+                    statsContent.innerHTML = '<p style="color: var(--muted); font-size: 0.9rem;">Пока нет данных. Начните отмечать дни!</p>';
+                    return;
+                }
+
+                // Aggregate per question
+                let html = '';
+                allQuestions.forEach(q => {
+                    let totalAnswered = 0;
+                    let totalYes = 0;
+                    allDates.forEach(d => {
+                        const ans = allData[d][q.id];
+                        if (ans !== undefined) {
+                            totalAnswered++;
+                            if (ans === true) totalYes++;
+                        }
+                    });
+                    const pct = totalAnswered > 0 ? Math.round((totalYes / totalAnswered) * 100) : 0;
+                    const shortText = q.text.length > 70 ? q.text.substring(0, 67) + '…' : q.text;
+                    html += `
+                        <div class="stats-row">
+                            <span style="flex:1; font-size:0.82rem;" title="${q.text.replace(/"/g, '&quot;')}">${shortText}</span>
+                            <div class="stats-bar-bg">
+                                <div class="stats-bar-fill" style="width:${pct}%;"></div>
+                            </div>
+                            <span class="stats-value">${pct}% да</span>
+                        </div>
+                    `;
+                });
+
+                // Overall stats
+                const totalDays = allDates.length;
+                let totalYesAll = 0;
+                let totalAnsweredAll = 0;
+                allDates.forEach(d => {
+                    const c = getCountsForDate(d);
+                    totalYesAll += c.yes;
+                    totalAnsweredAll += c.answered;
+                });
+                const overallPct = totalAnsweredAll > 0 ? Math.round((totalYesAll / totalAnsweredAll) * 100) : 0;
+
+                let summaryHTML = `
+                    <div style="margin-bottom:14px; padding:10px 14px; background:var(--accent-light); border-radius:10px; display:flex; justify-content:space-around; text-align:center; flex-wrap:wrap; gap:8px;">
+                        <div><strong>${totalDays}</strong><br><span style="font-size:0.75rem;color:var(--muted);">дней с записями</span></div>
+                        <div><strong>${totalYesAll}</strong><br><span style="font-size:0.75rem;color:var(--muted);">всего «да»</span></div>
+                        <div><strong>${overallPct}%</strong><br><span style="font-size:0.75rem;color:var(--muted);">общий % да</span></div>
+                    </div>
+                `;
+
+                statsContent.innerHTML = summaryHTML + html;
+            }
+
+            function navigateDays(delta) {
+                const newDate = new Date(currentDate);
+                newDate.setDate(newDate.getDate() + delta);
+                // Don't allow future dates
+                const today = new Date();
+                today.setHours(23, 59, 59, 999);
+                if (newDate > today) return;
+                currentDate = newDate;
+                updateAll();
+            }
+
+            function goToToday() {
+                currentDate = new Date();
+                updateAll();
+            }
+
+            function updateAll() {
+                renderDate();
+                renderQuestions();
+                renderSummary();
+                renderStats();
+            }
+
+            // ---- EVENT LISTENERS ----
+            document.getElementById('prevDay').addEventListener('click', () => navigateDays(-1));
+            document.getElementById('nextDay').addEventListener('click', () => navigateDays(1));
+            document.getElementById('todayBtn').addEventListener('click', goToToday);
+
+            // Disable next day button if on today
+            function updateNavButtons() {
+                const todayStr = getDateString(new Date());
+                const currentStr = getDateString(currentDate);
+                document.getElementById('nextDay').style.opacity = currentStr >= todayStr ? '0.35' : '1';
+                document.getElementById('nextDay').style.pointerEvents = currentStr >= todayStr ? 'none' : 'auto';
+            }
+
+            const originalNavigateDays = navigateDays;
+            navigateDays = function(delta) {
+                originalNavigateDays(delta);
+                updateNavButtons();
+            };
+            const originalGoToToday = goToToday;
+            goToToday = function() {
+                originalGoToToday();
+                updateNavButtons();
+            };
+
+            // Stats toggle
+            statsToggle.addEventListener('click', () => {
+                const isOpen = statsPanel.classList.toggle('open');
+                statsToggle.textContent = isOpen ? '📊 Статистика за всё время ▴' : '📊 Статистика за всё время ▾';
+            });
+
+            // ---- INIT ----
+            updateAll();
+            updateNavButtons();
+
+            // Keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+                if (e.key === 'ArrowLeft') navigateDays(-1);
+                if (e.key === 'ArrowRight') navigateDays(1);
+                if (e.key === 't' && !e.ctrlKey && !e.metaKey) goToToday();
+            });
+
+            console.log('🧭 Навигатор загружен. Стрелками ← → листай дни, T — сегодня.');
+        })();
+    </script>
+</body>
+</html>
